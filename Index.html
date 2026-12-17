@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#25221e">
+<title>Hadifa & Farid | Disposable Camera</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #25221e;
+  color: #f8edda;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+header { padding: 25px 15px 12px; }
+h1 { font-size: 27px; margin: 8px; }
+.sub { color: #c9b99d; font-size: 13px; letter-spacing: 2px; }
+main { max-width: 480px; margin: auto; padding: 12px 20px 35px; }
+input {
+  width: 100%; padding: 14px; margin: 12px 0;
+  border: 1px solid #a99576; border-radius: 8px;
+  background: #39342d; color: white; font-size: 16px;
+}
+.camera {
+  background: #e8d5a9;
+  border: 8px solid #c9a94e;
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 8px 25px #0008;
+}
+.camera-top {
+  color: #29251e; font-weight: bold;
+  padding: 8px; letter-spacing: 2px;
+}
+video, canvas.preview {
+  width: 100%; display: block; aspect-ratio: 4/3;
+  object-fit: cover; background: #111;
+  border-radius: 8px;
+}
+video { filter: sepia(.18) contrast(1.12) saturate(.85); }
+.counter {
+  color: #29251e; font-weight: bold; padding: 12px;
+}
+button {
+  border: 0; border-radius: 30px; padding: 14px 20px;
+  margin: 6px 3px; font-size: 15px; font-weight: bold;
+  cursor: pointer;
+}
+.primary { background: #c9a94e; color: #211d17; }
+.secondary { background: #51483b; color: white; }
+button:disabled { opacity: .4; }
+.note { font: 12px Arial; color: #c9b99d; line-height: 1.6; }
+#gallery {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 10px; margin-top: 15px;
+}
+.photo {
+  background: #39342d; padding: 7px;
+  border-radius: 8px; font: 12px Arial;
+}
+.photo img { width: 100%; border-radius: 5px; }
+.photo a { display: block; color: #e8d5a9; padding: 8px; }
+#status { min-height: 24px; font: 13px Arial; color: #e8d5a9; }
+footer { color: #9d907b; font-size: 11px; padding: 20px; }
+</style>
+</head>
+
+<body>
+<header>
+  <div class="sub">THE WEDDING OF</div>
+  <h1>Hadifa & Farid</h1>
+  <div class="sub">13 MARCH 2027 · CAPTURE THE MOMENTS</div>
+</header>
+
+<main>
+  <p>Welcome to our disposable camera! 📸</p>
+  <input id="guest" placeholder="Your name / Nama anda" maxlength="35">
+
+  <div class="camera">
+    <div class="camera-top">HF · FILM CAMERA</div>
+    <video id="video" autoplay playsinline muted></video>
+    <div class="counter">FILM LEFT: <span id="remaining">15</span> / 15</div>
+  </div>
+
+  <p id="status">Enter your name and start the camera.</p>
+
+  <button class="primary" id="start">START CAMERA</button>
+  <button class="secondary" id="flash" disabled>⚡ FLASH: AUTO</button>
+  <br>
+  <button class="primary" id="capture" disabled>● TAKE PHOTO</button>
+
+  <p class="note">
+    Flash will turn on automatically if your device supports it.
+    Allow camera access when asked.
+  </p>
+
+  <h3>YOUR FILM ROLL</h3>
+  <div id="gallery"></div>
+</main>
+
+<footer>HADIFA & FARID · OUR WEDDING MEMORIES</footer>
+
+<script>
+const video = document.getElementById('video');
+const start = document.getElementById('start');
+const capture = document.getElementById('capture');
+const flash = document.getElementById('flash');
+const statusText = document.getElementById('status');
+const remaining = document.getElementById('remaining');
+const gallery = document.getElementById('gallery');
+const guest = document.getElementById('guest');
+
+let stream = null;
+let torchOn = false;
+let photos = [];
+const MAX = 15;
+
+function status(message) {
+  statusText.textContent = message;
+}
+
+async function setTorch(on) {
+  if (!stream) return false;
+  const track = stream.getVideoTracks()[0];
+  try {
+    const capabilities = track.getCapabilities();
+    if (!capabilities.torch) return false;
+    await track.applyConstraints({
+      advanced: [{ torch: on }]
+    });
+    torchOn = on;
+    flash.textContent = on ? '⚡ FLASH: ON' : '⚡ FLASH: OFF';
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+start.onclick = async () => {
+  if (!guest.value.trim()) {
+    status('Please enter your name first!');
+    guest.focus();
+    return;
+  }
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 960 }
+      }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    const hasFlash = await setTorch(true);
+    start.disabled = true;
+    capture.disabled = false;
+    flash.disabled = false;
+
+    status(hasFlash
+      ? 'Camera ready! Flash is ON. Happy shooting!'
+      : 'Camera ready! Flash is not supported on this device.');
+  } catch (error) {
+    status('Camera unavailable. Allow camera access in Safari settings and try again.');
+  }
+};
+
+flash.onclick = async () => {
+  const success = await setTorch(!torchOn);
+  if (!success) status('Your device does not support camera flash control.');
+};
+
+capture.onclick = () => {
+  if (photos.length >= MAX) {
+    status('Your 15 photos are finished. Thank you!');
+    return;
+  }
+
+  if (!video.videoWidth) {
+    status('Please wait for camera to load.');
+    return;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext('2d');
+  ctx.filter = 'sepia(22%) contrast(112%) saturate(85%)';
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  // Subtle film grain
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const noise = (Math.random() - 0.5) * 9;
+    image.data[i] += noise;
+    image.data[i+1] += noise;
+    image.data[i+2] += noise;
+  }
+  ctx.putImageData(image, 0, 0);
+
+  const data = canvas.toDataURL('image/jpeg', 0.88);
+  photos.push(data);
+  remaining.textContent = MAX - photos.length;
+
+  const card = document.createElement('div');
+  card.className = 'photo';
+
+  const img = document.createElement('img');
+  img.src = data;
+  img.alt = 'Wedding photo';
+
+  const label = document.createElement('div');
+  label.textContent = guest.value.trim();
+
+  const link = document.createElement('a');
+  link.href = data;
+  link.download = 'Hadifa-Farid-' + photos.length + '.jpg';
+  link.textContent = '↓ SAVE PHOTO';
+
+  card.append(img, label, link);
+  gallery.prepend(card);
+
+  status('Photo ' + photos.length + ' of 15 captured! ❤️');
+
+  if (photos.length >= MAX) {
+    capture.disabled = true;
+    status('Film finished! Save your photos below. Thank you!');
+  }
+};
+
+window.addEventListener('pagehide', () => {
+  if (stream) stream.getTracks().forEach(track => track.stop());
+});
+</script>
+</body>
+</html>
