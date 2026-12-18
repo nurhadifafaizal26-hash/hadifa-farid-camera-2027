@@ -1,273 +1,555 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172B4D">
+<meta name="theme-color" content="#e9d9dc">
+
 <title>Hadifa & Farid | Wedding Memories</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
 :root {
-  --navy: #172B4D;
-  --navy2: #243B5B;
-  --ivory: #F8F5EF;
-  --pink: #E8CBCD;
-  --gold: #B89A68;
-  --muted: #8A847B;
+  --ivory: #faf6f1;
+  --cream: #f3e9e6;
+  --rose: #d9b7bf;
+  --dusty: #bd929f;
+  --mauve: #927987;
+  --plum: #5d475c;
+  --dark: #352b39;
+  --gold: #b69a7b;
+  --muted: #8e8183;
+  --line: #d8c5c2;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
+  overflow-x: hidden;
   background: var(--ivory);
-  color: var(--navy);
-  font-family: Arial, sans-serif;
+  color: var(--dark);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
 }
 
-header {
-  text-align: center;
-  padding: 48px 18px 28px;
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =================================
+   HERO - CINEMATIC WATERFALL
+================================= */
+
+.hero {
+  min-height: 790px;
+  height: 100svh;
+  max-height: 1050px;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  color: #fff9f4;
+
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(49,35,49,.20) 0%,
+      rgba(64,44,61,.15) 35%,
+      rgba(63,43,61,.45) 75%,
+      rgba(51,38,53,.83) 100%
+    ),
+    url('https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=2200&q=90');
+
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(78,48,69,.12),
+      transparent 50%,
+      rgba(78,48,69,.12)
+    );
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 170px;
+  background: linear-gradient(
+    transparent,
+    var(--ivory)
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 30px 20px 80px;
+  animation: heroReveal 1.6s ease both;
+}
+
+.hero-overline {
+  font-size: 9px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #f5e5e2;
+  margin-bottom: 27px;
+}
+
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(65px, 13vw, 105px);
+  font-weight: 300;
+  line-height: .91;
+  letter-spacing: -3px;
+  margin: 0;
+  text-shadow: 0 5px 35px rgba(0,0,0,.2);
+}
+
+.hero h1 span {
+  display: block;
+  font-size: .56em;
+  font-style: italic;
+  margin: 13px 0;
+  color: #f1d8dd;
+}
+
+.hero-date {
+  margin-top: 35px;
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: #f8e9e6;
+}
+
+.hero-divider {
+  width: 45px;
+  height: 1px;
+  background: #e7c9c8;
+  margin: 25px auto;
+}
+
+.hero-caption {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-style: italic;
+  color: #f7e9e7;
+}
+
+.scroll-indicator {
+  position: absolute;
+  z-index: 3;
+  bottom: 65px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff8f2;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 3px;
+}
+
+.scroll-indicator::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 35px;
+  background: #fff8f2;
+  margin: 12px auto 0;
+  animation: scrollLine 2s ease-in-out infinite;
+}
+
+/* =================================
+   GENERAL LAYOUT
+================================= */
+
+main {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 24px 80px;
+}
+
+.section-intro {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 75px 15px 65px;
 }
 
 .eyebrow {
-  font-size: 10px;
+  color: var(--dusty);
+  font-size: 9px;
   letter-spacing: 4px;
-  color: var(--gold);
+  text-transform: uppercase;
 }
 
-h1 {
-  font-family: Georgia, serif;
-  font-size: clamp(38px, 10vw, 55px);
-  font-weight: normal;
-  margin: 17px 0 10px;
-  letter-spacing: -2px;
+.section-intro h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--plum);
+  margin: 18px 0;
 }
 
-.date {
-  font-size: 10px;
-  letter-spacing: 3px;
+.section-intro p {
   color: var(--muted);
-}
-
-.flower {
-  color: var(--pink);
-  font-size: 24px;
-  position: absolute;
-  top: 28px;
-  right: 12%;
-  animation: flowerFloat 4s ease-in-out infinite;
-}
-
-@keyframes flowerFloat {
-  0%, 100% { transform: translateY(0) rotate(-8deg); }
-  50% { transform: translateY(-9px) rotate(12deg); }
-}
-
-main {
-  width: 100%;
-  max-width: 470px;
-  margin: auto;
-  padding: 10px 20px 55px;
-}
-
-.intro {
-  text-align: center;
-  margin: 10px 0 30px;
-}
-
-.intro h2 {
-  font-family: Georgia, serif;
-  font-size: 27px;
-  font-weight: normal;
-  margin: 0 0 10px;
-}
-
-.intro p {
   font-size: 12px;
+  line-height: 2;
+  letter-spacing: .4px;
+}
+
+.thin-line {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  margin: 25px auto;
+}
+
+/* =================================
+   CAMERA SECTION
+================================= */
+
+.camera-section {
+  max-width: 540px;
+  margin: auto;
+}
+
+.camera-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.camera-heading h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 39px;
+  color: var(--plum);
+  margin: 12px 0 7px;
+}
+
+.camera-heading p {
+  font-size: 11px;
   color: var(--muted);
   line-height: 1.8;
 }
 
-input {
-  width: 100%;
-  padding: 16px;
-  border: 1px solid #DED7CB;
-  border-radius: 5px;
-  background: white;
-  font-size: 15px;
-  color: var(--navy);
-  margin: 12px 0 22px;
-  outline-color: var(--gold);
+.guest-label {
+  display: block;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--mauve);
+  margin-bottom: 10px;
 }
+
+#guest {
+  display: block;
+  width: 100%;
+  height: 53px;
+  padding: 12px 20px;
+  margin: 0 0 25px;
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  outline: none;
+  text-align: center;
+  color: var(--plum);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  transition: border .3s ease;
+}
+
+#guest:focus {
+  border-color: var(--dusty);
+}
+
+#guest::placeholder {
+  color: #b7a8a8;
+}
+
+/* Premium film camera */
 
 .camera {
-  background: var(--navy);
-  border-radius: 17px;
-  padding: 17px;
-  box-shadow: 0 15px 35px #172b4d20;
+  background:
+    linear-gradient(145deg, #514052, #342b3a);
+  border: 1px solid #b89c7c;
+  border-radius: 20px;
+  padding: 21px;
+  box-shadow:
+    0 22px 55px rgba(66,44,63,.18),
+    inset 0 1px 0 rgba(255,255,255,.2);
+  position: relative;
+  transition: transform .3s ease;
 }
 
-.camera-top {
+.camera-brand {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--ivory);
-  padding: 3px 2px 15px;
+  padding: 2px 3px 17px;
+  color: #f4e6e1;
 }
 
-.camera-name {
-  font-family: Georgia, serif;
-  font-size: 16px;
+.camera-brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
   letter-spacing: 2px;
 }
 
-.camera-label {
-  font-size: 9px;
+.camera-brand-label {
+  color: #d7b6bd;
+  font-size: 8px;
   letter-spacing: 2px;
-  color: var(--pink);
 }
 
-.screen {
-  overflow: hidden;
-  border: 4px solid var(--gold);
-  border-radius: 7px;
-  background: #080B10;
+.camera-view {
   position: relative;
+  overflow: hidden;
+  background: #09090b;
+  border: 4px solid #b49a7a;
+  border-radius: 5px;
 }
 
 video {
-  display: block;
   width: 100%;
-  aspect-ratio: 4/3;
+  display: block;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  filter: sepia(.17) contrast(1.12) saturate(.85);
+  filter:
+    sepia(.23)
+    contrast(1.12)
+    saturate(.83)
+    brightness(1.03);
 }
 
-.counter {
+.camera-bottom {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  color: var(--ivory);
-  padding: 17px 3px 10px;
-  font-size: 10px;
+  color: #f2e7df;
+  padding: 18px 3px 10px;
+  font-size: 9px;
   letter-spacing: 2px;
 }
 
-.counter strong { color: var(--pink); }
-
-button {
-  border: 0;
-  border-radius: 5px;
-  padding: 15px 17px;
-  margin: 6px 3px;
-  font-size: 11px;
-  letter-spacing: 1px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform .25s ease, box-shadow .25s ease;
+.camera-bottom strong {
+  font-size: 13px;
+  color: #e6c0c9;
 }
 
-button:active {
-  transform: scale(.93);
-  box-shadow: 0 0 0 7px #d9aaa933;
+.camera-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 14px;
 }
 
-.gold {
-  background: var(--gold);
+.btn {
+  border: none;
+  min-height: 49px;
+  border-radius: 3px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  transition: all .3s ease;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg,#c2a47f,#a88672);
   color: white;
 }
 
-.light {
-  background: var(--ivory);
-  color: var(--navy);
+.btn-cream {
+  background: #f7eee8;
+  color: var(--plum);
 }
 
-.camera-buttons {
-  text-align: center;
-  margin-top: 15px;
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
 }
 
-.camera-buttons button { min-width: 42%; }
+.btn:active:not(:disabled) {
+  transform: scale(.96);
+}
 
-button:disabled {
+.btn:disabled {
   opacity: .4;
   cursor: not-allowed;
 }
 
-#status {
+.start-area {
   text-align: center;
-  font-size: 12px;
-  line-height: 1.6;
-  min-height: 24px;
-  color: var(--navy2);
-  margin: 16px 0;
+  margin: 23px 0;
 }
 
-.note {
+#start {
+  width: 210px;
+  min-height: 52px;
+  letter-spacing: 3px;
+}
+
+#status {
+  text-align: center;
+  color: var(--plum);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  min-height: 28px;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+
+.camera-note {
   text-align: center;
   color: var(--muted);
   font-size: 10px;
+  line-height: 2;
+}
+
+/* =================================
+   SHUTTER EFFECT
+================================= */
+
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash-overlay.active {
+  animation: shutterFlash .55s ease-out;
+}
+
+@keyframes shutterFlash {
+  0% { opacity: 0; }
+  12% { opacity: .95; }
+  100% { opacity: 0; }
+}
+
+.camera.shutter {
+  animation: cameraShake .32s ease;
+}
+
+@keyframes cameraShake {
+  0%,100% { transform: scale(1); }
+  35% { transform: scale(.98); }
+  70% { transform: scale(1.01); }
+}
+
+/* =================================
+   GALLERY
+================================= */
+
+.gallery-section {
+  padding-top: 110px;
+}
+
+.gallery-title {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.gallery-title h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 52px;
+  color: var(--plum);
+  margin: 12px 0;
+}
+
+.gallery-title p {
+  font-size: 11px;
+  color: var(--muted);
   line-height: 1.8;
 }
 
-.section-heading {
-  text-align: center;
-  margin: 55px 0 20px;
-}
-
-.section-heading span {
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--gold);
-}
-
-.section-heading h2 {
-  font-family: Georgia, serif;
-  font-size: 30px;
-  font-weight: normal;
-  margin: 10px 0;
+.gallery-decoration {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--line),
+    transparent
+  );
+  margin: 25px 0;
 }
 
 #gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 22px;
 }
 
 .photo {
-  background: white;
-  padding: 7px 7px 12px;
-  box-shadow: 0 4px 15px #172b4d12;
   min-width: 0;
+  padding: 8px 8px 14px;
+  background: #fffdf9;
+  border: 1px solid #ede2dc;
+  box-shadow: 0 7px 25px rgba(75,49,68,.07);
   cursor: zoom-in;
   transition: transform .35s ease, box-shadow .35s ease;
 }
 
+.photo:nth-child(3n+2) {
+  transform: translateY(15px);
+}
+
 .photo:hover {
-  transform: translateY(-4px) rotate(-1deg);
-  box-shadow: 0 10px 25px #172b4d20;
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(75,49,68,.13);
 }
 
 .photo img {
-  width: 100%;
   display: block;
-  aspect-ratio: 3/4;
+  width: 100%;
+  aspect-ratio: 4/5;
   object-fit: cover;
-  transition: transform .5s ease;
+  filter: sepia(.12) saturate(.9);
 }
 
-.photo:active img { transform: scale(.97); }
+.photo-info {
+  padding: 11px 4px 0;
+}
 
 .photo p {
-  font-family: Georgia, serif;
-  font-size: 13px;
-  color: var(--navy);
-  margin: 10px 2px 3px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--plum);
+  margin: 0 0 4px;
   overflow-wrap: anywhere;
 }
 
@@ -278,32 +560,74 @@ button:disabled {
 
 .photo a {
   display: block;
-  font-size: 10px;
-  color: var(--gold);
+  color: #a18385;
   text-decoration: none;
-  padding: 9px 2px 0;
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding-top: 12px;
 }
+
+#galleryStatus {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 35px 0;
+  line-height: 1.8;
+}
+
+.refresh-area {
+  text-align: center;
+  margin-top: 25px;
+}
+
+#refreshGallery {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--plum);
+  padding: 13px 25px;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* =================================
+   FOOTER
+================================= */
 
 footer {
+  background: #eee0df;
+  padding: 65px 20px;
   text-align: center;
-  padding: 35px 15px;
-  color: var(--muted);
-  font-family: Georgia, serif;
-  font-size: 13px;
+  color: #806a77;
 }
 
-footer span { color: var(--pink); }
+.footer-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 35px;
+  font-weight: 400;
+  color: var(--plum);
+  margin-bottom: 15px;
+}
 
-/* FULLSCREEN PHOTO LIGHTBOX */
+footer p {
+  font-size: 9px;
+  letter-spacing: 3px;
+  line-height: 2.2;
+}
+
+/* =================================
+   FULLSCREEN LIGHTBOX
+================================= */
+
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(14, 25, 43, .94);
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 24px;
+  align-items: center;
+  padding: 25px;
+  background: rgba(35,26,42,.96);
+  backdrop-filter: blur(12px);
   opacity: 0;
   visibility: hidden;
   transition: opacity .35s ease, visibility .35s ease;
@@ -315,130 +639,390 @@ footer span { color: var(--pink); }
 }
 
 .lightbox img {
-  max-width: 92vw;
-  max-height: 85vh;
+  max-width: 94vw;
+  max-height: 84vh;
   object-fit: contain;
-  border-radius: 18px;
-  transform: scale(.75);
-  transition: transform .45s cubic-bezier(.2,.8,.2,1);
-  box-shadow: 0 25px 80px #0005;
+  border: 5px solid #f8eee6;
+  transform: scale(.85);
+  transition: transform .4s ease;
 }
 
-.lightbox.open img { transform: scale(1); }
+.lightbox.open img {
+  transform: scale(1);
+}
 
 .lightbox-close {
   position: absolute;
-  top: 22px;
-  right: 22px;
+  top: 20px;
+  right: 20px;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
   background: transparent;
+  border: 1px solid #e6cdd0;
   color: white;
-  border: 1px solid white;
-  font-size: 26px;
-  padding: 0;
-  margin: 0;
+  font-size: 25px;
 }
 
-@media(max-width:350px) {
-  main { padding-left: 12px; padding-right: 12px; }
-  .camera { padding: 11px; }
+/* =================================
+   REVEAL ANIMATION
+================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrollLine {
+  0%,100% { transform: scaleY(.5); opacity: .5; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* =================================
+   MOBILE
+================================= */
+
+@media(max-width:700px) {
+
+  .hero {
+    min-height: 690px;
+    height: 92svh;
+    max-height: 900px;
+    background-position: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(62px, 15vw, 82px);
+  }
+
+  main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .section-intro {
+    padding: 60px 10px;
+  }
+
+  .section-intro h2 {
+    font-size: 42px;
+  }
+
+  .camera {
+    padding: 15px;
+  }
+
+  .gallery-section {
+    padding-top: 90px;
+  }
+
+  #gallery {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+  }
+
+  .photo:nth-child(3n+2) {
+    transform: none;
+  }
+
+  .gallery-title h2 {
+    font-size: 43px;
+  }
+
+}
+
+@media(max-width:360px) {
+
+  .hero h1 {
+    font-size: 58px;
+  }
+
+  .camera {
+    padding: 12px;
+  }
+
+  .camera-controls {
+    gap: 6px;
+  }
+
+  .btn {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
 }
 
 @media(prefers-reduced-motion: reduce) {
+
   *, *::before, *::after {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
+
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="flower">✿</div>
-  <div class="eyebrow">THE WEDDING CELEBRATION</div>
-  <h1>Hadifa & Farid</h1>
-  <div class="date">13 MARCH 2027 · KEDAH</div>
-</header>
+<!-- HERO -->
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <div class="hero-overline">
+      The Wedding Celebration
+    </div>
+
+    <h1>
+      Hadifa
+      <span>&</span>
+      Farid
+    </h1>
+
+    <div class="hero-date">
+      13 MARCH 2027 · KEDAH
+    </div>
+
+    <div class="hero-divider"></div>
+
+    <div class="hero-caption">
+      A beautiful beginning, forever remembered.
+    </div>
+
+  </div>
+
+  <div class="scroll-indicator">
+    DISCOVER
+  </div>
+
+</section>
+
+<div class="flash-overlay" id="flashOverlay"></div>
 
 <main>
 
-<section class="intro">
-  <h2>A day to remember.</h2>
-  <p>
-    Little moments, beautiful memories.<br>
-    Capture a piece of our special day ♡
-  </p>
-</section>
+  <!-- INTRODUCTION -->
 
-<label for="guest" class="note">YOUR NAME</label>
-<input id="guest" type="text"
-placeholder="Enter your name"
-maxlength="35" autocomplete="name">
+  <section class="section-intro reveal">
 
-<div class="camera">
+    <div class="eyebrow">
+      A COLLECTION OF MEMORIES
+    </div>
 
-  <div class="camera-top">
-    <div class="camera-name">HF FILM CAMERA</div>
-    <div class="camera-label">EST. 2027</div>
-  </div>
+    <h2>A day to remember.</h2>
 
-  <div class="screen">
-    <video id="video" autoplay playsinline muted></video>
-  </div>
+    <div class="thin-line"></div>
 
-  <div class="counter">
-    <span>FILM REMAINING</span>
-    <strong><span id="remaining">15</span> / 15</strong>
-  </div>
+    <p>
+      Little moments, beautiful memories.<br>
+      Through your eyes, our story becomes even more special.
+      <br>
+      Capture a piece of our wedding day.
+    </p>
 
-  <div class="camera-buttons">
-    <button class="gold" id="flash" disabled>FLASH AUTO</button>
-    <button class="light" id="capture" disabled>● TAKE PHOTO</button>
-  </div>
+  </section>
 
-</div>
+  <!-- CAMERA -->
 
-<p id="status">Enter your name to begin.</p>
+  <section class="camera-section reveal">
 
-<div style="text-align:center">
-  <button class="gold" id="start">START CAMERA</button>
-</div>
+    <div class="camera-heading">
 
-<p class="note">
-  Please allow camera access.<br>
-  Your photos will be shared in our wedding gallery.
-</p>
+      <div class="eyebrow">
+        YOUR PERSONAL FILM CAMERA
+      </div>
 
-<div class="section-heading">
-  <span>SHARED MOMENTS</span>
-  <h2>Our Memories</h2>
-  <p class="note">A collection of moments captured by our loved ones ♡</p>
-</div>
+      <h2>Capture the Moment</h2>
 
-<div id="gallery"></div>
-<p class="note" id="galleryStatus">Loading wedding memories...</p>
+      <p>
+        Leave us a little memory from our special day.
+      </p>
+
+    </div>
+
+    <label for="guest" class="guest-label">
+      YOUR NAME
+    </label>
+
+    <input
+      id="guest"
+      type="text"
+      placeholder="Enter your name"
+      maxlength="35"
+      autocomplete="name"
+    >
+
+    <div class="camera" id="camera">
+
+      <div class="camera-brand">
+
+        <div class="camera-brand-name">
+          HF FILM CAMERA
+        </div>
+
+        <div class="camera-brand-label">
+          EST. 2027
+        </div>
+
+      </div>
+
+      <div class="camera-view">
+        <video id="video" autoplay playsinline muted></video>
+      </div>
+
+      <div class="camera-bottom">
+
+        <span>FILM REMAINING</span>
+
+        <strong>
+          <span id="remaining">15</span> / 15
+        </strong>
+
+      </div>
+
+      <div class="camera-controls">
+
+        <button class="btn btn-gold"
+          id="flash" disabled>
+          FLASH AUTO
+        </button>
+
+        <button class="btn btn-cream"
+          id="capture" disabled>
+          TAKE PHOTO
+        </button>
+
+      </div>
+
+    </div>
+
+    <p id="status">
+      Enter your name to begin.
+    </p>
+
+    <div class="start-area">
+
+      <button class="btn btn-gold"
+        id="start">
+        START CAMERA
+      </button>
+
+    </div>
+
+    <p class="camera-note">
+      Please allow camera access.<br>
+      Your photos will be shared in our wedding gallery.
+    </p>
+
+  </section>
+
+  <!-- GALLERY -->
+
+  <section class="gallery-section reveal">
+
+    <div class="gallery-title">
+
+      <div class="eyebrow">
+        MOMENTS WE WILL CHERISH
+      </div>
+
+      <h2>Our Memories</h2>
+
+      <div class="thin-line"></div>
+
+      <p>
+        A little piece of our wedding day,<br>
+        captured by the people we love.
+      </p>
+
+    </div>
+
+    <div class="gallery-decoration"></div>
+
+    <div id="gallery"></div>
+
+    <p id="galleryStatus">
+      Loading wedding memories...
+    </p>
+
+    <div class="refresh-area">
+      <button id="refreshGallery">
+        REFRESH GALLERY
+      </button>
+    </div>
+
+  </section>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer>
-  MADE WITH LOVE <span>♥</span><br><br>
-  HADIFA & FARID · 2027
+
+  <div class="footer-names">
+    Hadifa & Farid
+  </div>
+
+  <p>
+    MADE WITH LOVE<br><br>
+    13 · 03 · 2027<br><br>
+    KEDAH, MALAYSIA
+  </p>
+
 </footer>
 
-<!-- PHOTO LIGHTBOX -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Wedding photo enlarged">
-  <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
-  <img id="lightboxImage" alt="Wedding memory enlarged">
+<!-- LIGHTBOX -->
+
+<div class="lightbox"
+  id="lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Enlarged wedding photograph">
+
+  <button
+    class="lightbox-close"
+    id="lightboxClose"
+    aria-label="Close photo">
+    ×
+  </button>
+
+  <img
+    id="lightboxImage"
+    alt="Wedding memory enlarged"
+  >
+
 </div>
 
 <script>
+
+// ===================================
 // SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://bkiccwthlshkzghpsygm.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJraWNjd3RobHNoa3pnaHBzeWdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTYzMTksImV4cCI6MjExMzA5MjMxOX0.R30C95Weaes3_dGoXotd3D2uYcrtpsmFlW6mT2AuibA";
+// ===================================
+
+const SUPABASE_URL =
+"https://bkiccwthlshkzghpsygm.supabase.co";
+
+const SUPABASE_KEY =
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6ImJraWNjd3RobHNoa3pnaHBzeWdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTYzMTksImV4cCI6MjExMzA5MjMxOX0.R30C95Weaes3_dGoXotd3D2uYcrtpsmFlW6mT2AuibA";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -449,15 +1033,30 @@ const BUCKET = "wedding-photos";
 const TABLE = "wedding_photos";
 const MAX_PHOTOS = 15;
 
+// ===================================
+// ELEMENTS
+// ===================================
+
 const video = document.getElementById("video");
 const start = document.getElementById("start");
 const capture = document.getElementById("capture");
 const flash = document.getElementById("flash");
+
 const status = document.getElementById("status");
 const remaining = document.getElementById("remaining");
 const gallery = document.getElementById("gallery");
 const guest = document.getElementById("guest");
 const galleryStatus = document.getElementById("galleryStatus");
+
+const camera = document.getElementById("camera");
+const flashOverlay = document.getElementById("flashOverlay");
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+
+// ===================================
+// CAMERA STATE
+// ===================================
 
 let stream = null;
 let flashOn = false;
@@ -472,11 +1071,18 @@ function safeName(name) {
   return name.replace(/[<>]/g, "").trim();
 }
 
+// ===================================
+// FLASH CONTROL
+// ===================================
+
 async function changeFlash(on) {
+
   if (!stream) return false;
 
   try {
+
     const track = stream.getVideoTracks()[0];
+
     const capabilities = track.getCapabilities();
 
     if (!capabilities.torch) return false;
@@ -486,54 +1092,131 @@ async function changeFlash(on) {
     });
 
     flashOn = on;
-    flash.textContent = on ? "FLASH ON" : "FLASH OFF";
+
+    flash.textContent = on
+      ? "FLASH ON"
+      : "FLASH OFF";
+
     return true;
+
   } catch (error) {
+
     return false;
+
   }
+
 }
 
+// ===================================
+// START CAMERA
+// ===================================
+
 start.addEventListener("click", async () => {
+
   if (!guest.value.trim()) {
+
     message("Please enter your name first.");
+
     guest.focus();
+
     return;
+
   }
 
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+
+    message("Camera requires a secure HTTPS connection.");
+
+    return;
+
+  }
+
+  start.disabled = true;
+
+  message("Preparing your vintage camera...");
+
   try {
+
     stream = await navigator.mediaDevices.getUserMedia({
+
       audio: false,
+
       video: {
         facingMode: { ideal: "environment" },
         width: { ideal: 1280 },
         height: { ideal: 960 }
       }
+
     });
 
     video.srcObject = stream;
+
     await video.play();
 
-    start.disabled = true;
     capture.disabled = false;
     flash.disabled = false;
 
     const result = await changeFlash(true);
 
     message(result
-      ? "Your camera is ready! Happy shooting ♡"
-      : "Camera ready! Happy shooting ♡");
+      ? "Your camera is ready. Happy shooting!"
+      : "Camera ready! Happy shooting.");
 
   } catch (error) {
+
+    console.error("CAMERA ERROR:", error);
+
+    start.disabled = false;
+
     message("Camera unavailable. Please allow camera access.");
+
   }
+
 });
+
+// ===================================
+// FLASH BUTTON
+// ===================================
 
 flash.addEventListener("click", async () => {
+
   const result = await changeFlash(!flashOn);
-  if (!result) message("Flash is not supported on this device.");
+
+  if (!result) {
+
+    message("Flash is not supported on this device.");
+
+  }
+
 });
 
+// ===================================
+// SHUTTER ANIMATION
+// ===================================
+
+function shutterEffect() {
+
+  flashOverlay.classList.remove("active");
+
+  void flashOverlay.offsetWidth;
+
+  flashOverlay.classList.add("active");
+
+  camera.classList.remove("shutter");
+
+  void camera.offsetWidth;
+
+  camera.classList.add("shutter");
+
+}
+
+// ===================================
+// LOAD SHARED GALLERY
+// ===================================
+
 async function loadGallery() {
+
   galleryStatus.textContent = "Loading memories...";
 
   const { data, error } = await db
@@ -543,18 +1226,29 @@ async function loadGallery() {
     .limit(100);
 
   if (error) {
-    galleryStatus.textContent = "Unable to load gallery. Please refresh.";
+
+    console.error("GALLERY ERROR:", error);
+
+    galleryStatus.textContent =
+      "Unable to load gallery. Please refresh.";
+
     return;
+
   }
 
   gallery.innerHTML = "";
 
   if (!data || data.length === 0) {
-    galleryStatus.textContent = "Our first memories are waiting to be captured ♡";
+
+    galleryStatus.textContent =
+      "Our first memories are waiting to be captured.";
+
     return;
+
   }
 
   for (const item of data) {
+
     const { data: signed, error: imageError } =
       await db.storage
         .from(BUCKET)
@@ -563,171 +1257,363 @@ async function loadGallery() {
     if (imageError || !signed) continue;
 
     const card = document.createElement("div");
+
     card.className = "photo";
 
     const img = document.createElement("img");
+
     img.src = signed.signedUrl;
     img.alt = "Wedding memory";
     img.loading = "lazy";
 
-    // OPEN PHOTO IN FULLSCREEN
+    // OPEN FULLSCREEN
+
     img.addEventListener("click", () => {
-      document.getElementById("lightboxImage").src = img.src;
-      document.getElementById("lightbox").classList.add("open");
+
+      lightboxImage.src = img.src;
+
+      lightbox.classList.add("open");
+
+      document.body.style.overflow = "hidden";
+
     });
 
+    const info = document.createElement("div");
+
+    info.className = "photo-info";
+
     const name = document.createElement("p");
+
     name.textContent = item.guest_name;
 
     const date = document.createElement("small");
-    date.textContent = new Date(item.created_at).toLocaleDateString();
+
+    date.textContent =
+      new Date(item.created_at).toLocaleDateString();
 
     const save = document.createElement("a");
+
     save.href = signed.signedUrl;
     save.target = "_blank";
     save.rel = "noopener";
     save.textContent = "VIEW / SAVE PHOTO ↓";
 
-    // Prevent save link from opening the lightbox
-    save.addEventListener("click", event => event.stopPropagation());
+    save.addEventListener("click", event => {
+      event.stopPropagation();
+    });
 
-    card.append(img, name, date, save);
+    info.append(name, date, save);
+
+    card.append(img, info);
+
     gallery.appendChild(card);
+
   }
 
   galleryStatus.textContent =
     "Shared with love · " + data.length + " memories";
+
 }
 
-// CLOSE LIGHTBOX
-const lightbox = document.getElementById("lightbox");
+// ===================================
+// REFRESH GALLERY
+// ===================================
+
+document.getElementById("refreshGallery")
+.addEventListener("click", loadGallery);
+
+// ===================================
+// LIGHTBOX
+// ===================================
 
 function closeLightbox() {
+
   lightbox.classList.remove("open");
 
+  document.body.style.overflow = "";
+
   setTimeout(() => {
+
     if (!lightbox.classList.contains("open")) {
-      document.getElementById("lightboxImage").src = "";
+
+      lightboxImage.src = "";
+
     }
+
   }, 400);
+
 }
 
 document.getElementById("lightboxClose")
-  .addEventListener("click", closeLightbox);
+.addEventListener("click", closeLightbox);
 
 lightbox.addEventListener("click", event => {
-  if (event.target === lightbox) closeLightbox();
+
+  if (event.target === lightbox) {
+
+    closeLightbox();
+
+  }
+
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeLightbox();
+
+  if (event.key === "Escape") {
+
+    closeLightbox();
+
+  }
+
 });
 
+// ===================================
+// TAKE PHOTO
+// ===================================
+
 capture.addEventListener("click", async () => {
+
   if (busy) return;
 
   if (photosTaken >= MAX_PHOTOS) {
-    message("Your film is finished! Thank you ♡");
+
+    message("Your film is finished. Thank you!");
+
     return;
+
   }
 
   if (!video.videoWidth) {
+
     message("Please wait for camera to load.");
+
     return;
+
   }
 
   const name = safeName(guest.value);
 
   if (!name) {
+
     message("Please enter your name first.");
+
+    guest.focus();
+
     return;
+
   }
 
   busy = true;
+
   capture.disabled = true;
-  message("Developing your photo... Please wait ♡");
+
+  shutterEffect();
+
+  message("Developing your photo... Please wait.");
 
   try {
+
     const canvas = document.createElement("canvas");
+
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
 
     const ctx = canvas.getContext("2d");
-    ctx.filter = "sepia(20%) contrast(112%) saturate(85%)";
 
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // VINTAGE PHOTO FILTER
 
-    const image = ctx.getImageData(
-      0, 0, canvas.width, canvas.height
+    ctx.filter =
+      "sepia(23%) contrast(112%) saturate(83%) brightness(103%)";
+
+    ctx.drawImage(
+      video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
     );
 
-    for (let i = 0; i < image.data.length; i += 4) {
+    // FILM GRAIN
+
+    const image = ctx.getImageData(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    for (
+      let i = 0;
+      i < image.data.length;
+      i += 4
+    ) {
+
       const noise = (Math.random() - 0.5) * 8;
+
       image.data[i] += noise;
       image.data[i + 1] += noise;
       image.data[i + 2] += noise;
+
     }
 
     ctx.putImageData(image, 0, 0);
 
-    const blob = await new Promise(resolve =>
-      canvas.toBlob(resolve, "image/jpeg", 0.88)
-    );
+    // CONVERT PHOTO TO JPEG
 
-    if (!blob) throw new Error("Photo conversion failed");
+    const blob = await new Promise(resolve => {
+
+      canvas.toBlob(
+        resolve,
+        "image/jpeg",
+        0.88
+      );
+
+    });
+
+    if (!blob) {
+
+      throw new Error("Photo conversion failed");
+
+    }
+
+    // UNIQUE FILE PATH
 
     const uniqueName =
-      "photos/" + Date.now() + "-" +
-      crypto.randomUUID() + ".jpg";
+      "photos/" +
+      Date.now() +
+      "-" +
+      crypto.randomUUID() +
+      ".jpg";
+
+    // UPLOAD TO STORAGE
 
     const { error: uploadError } = await db.storage
       .from(BUCKET)
       .upload(uniqueName, blob, {
+
         contentType: "image/jpeg",
         upsert: false
+
       });
 
     if (uploadError) throw uploadError;
 
+    // INSERT INTO DATABASE
+
     const { error: insertError } = await db
       .from(TABLE)
       .insert({
+
         guest_name: name,
         file_path: uniqueName
+
       });
 
     if (insertError) throw insertError;
 
-    photosTaken++;
-    remaining.textContent = MAX_PHOTOS - photosTaken;
+    // UPDATE COUNTER
 
-    message("Photo " + photosTaken + " uploaded successfully! ♡");
+    photosTaken++;
+
+    remaining.textContent =
+      MAX_PHOTOS - photosTaken;
+
+    message(
+      "Photo " + photosTaken +
+      " uploaded successfully!"
+    );
+
+    // REFRESH GALLERY
 
     await loadGallery();
 
     if (photosTaken >= MAX_PHOTOS) {
+
       capture.disabled = true;
-      message("15 photos completed! Thank you for sharing ♡");
+
+      message(
+        "15 photos completed. Thank you for sharing!"
+      );
+
     }
 
   } catch (error) {
-  console.error("UPLOAD ERROR:", error);
-  message("Upload failed: " + (error.message || JSON.stringify(error)));
-} finally {
+
+    console.error("UPLOAD ERROR:", error);
+
+    message(
+      "Upload failed: " +
+      (error.message || JSON.stringify(error))
+    );
+
+  } finally {
+
     busy = false;
+
     if (photosTaken < MAX_PHOTOS && stream) {
+
       capture.disabled = false;
+
     }
+
   }
+
 });
+
+// ===================================
+// SCROLL REVEAL
+// ===================================
+
+const observer = new IntersectionObserver(entries => {
+
+  entries.forEach(entry => {
+
+    if (entry.isIntersecting) {
+
+      entry.target.classList.add("visible");
+
+      observer.unobserve(entry.target);
+
+    }
+
+  });
+
+}, {
+
+  threshold: 0.12
+
+});
+
+document.querySelectorAll(".reveal").forEach(element => {
+
+  observer.observe(element);
+
+});
+
+// ===================================
+// INITIAL GALLERY
+// ===================================
 
 loadGallery();
 
+// ===================================
+// STOP CAMERA WHEN LEAVING
+// ===================================
+
 window.addEventListener("pagehide", () => {
+
   if (stream) {
-    stream.getTracks().forEach(track => track.stop());
+
+    stream.getTracks().forEach(track => {
+
+      track.stop();
+
+    });
+
   }
+
 });
+
 </script>
 
 </body>
