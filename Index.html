@@ -60,6 +60,12 @@ h1 {
   position: absolute;
   top: 28px;
   right: 12%;
+  animation: flowerFloat 4s ease-in-out infinite;
+}
+
+@keyframes flowerFloat {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-9px) rotate(12deg); }
 }
 
 main {
@@ -110,7 +116,7 @@ input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #F8F5EF;
+  color: var(--ivory);
   padding: 3px 2px 15px;
 }
 
@@ -128,7 +134,7 @@ input {
 
 .screen {
   overflow: hidden;
-  border: 4px solid #B89A68;
+  border: 4px solid var(--gold);
   border-radius: 7px;
   background: #080B10;
   position: relative;
@@ -145,15 +151,13 @@ video {
 .counter {
   display: flex;
   justify-content: space-between;
-  color: #F8F5EF;
+  color: var(--ivory);
   padding: 17px 3px 10px;
   font-size: 10px;
   letter-spacing: 2px;
 }
 
-.counter strong {
-  color: var(--pink);
-}
+.counter strong { color: var(--pink); }
 
 button {
   border: 0;
@@ -164,6 +168,12 @@ button {
   letter-spacing: 1px;
   font-weight: bold;
   cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+button:active {
+  transform: scale(.93);
+  box-shadow: 0 0 0 7px #d9aaa933;
 }
 
 .gold {
@@ -181,9 +191,7 @@ button {
   margin-top: 15px;
 }
 
-.camera-buttons button {
-  min-width: 42%;
-}
+.camera-buttons button { min-width: 42%; }
 
 button:disabled {
   opacity: .4;
@@ -235,6 +243,13 @@ button:disabled {
   padding: 7px 7px 12px;
   box-shadow: 0 4px 15px #172b4d12;
   min-width: 0;
+  cursor: zoom-in;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.photo:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  box-shadow: 0 10px 25px #172b4d20;
 }
 
 .photo img {
@@ -242,7 +257,10 @@ button:disabled {
   display: block;
   aspect-ratio: 3/4;
   object-fit: cover;
+  transition: transform .5s ease;
 }
+
+.photo:active img { transform: scale(.97); }
 
 .photo p {
   font-family: Georgia, serif;
@@ -273,13 +291,65 @@ footer {
   font-size: 13px;
 }
 
-footer span {
-  color: var(--pink);
+footer span { color: var(--pink); }
+
+/* FULLSCREEN PHOTO LIGHTBOX */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(14, 25, 43, .94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox img {
+  max-width: 92vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 18px;
+  transform: scale(.75);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 25px 80px #0005;
+}
+
+.lightbox.open img { transform: scale(1); }
+
+.lightbox-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  border: 1px solid white;
+  font-size: 26px;
+  padding: 0;
+  margin: 0;
 }
 
 @media(max-width:350px) {
   main { padding-left: 12px; padding-right: 12px; }
   .camera { padding: 11px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }
 </style>
 </head>
@@ -349,7 +419,6 @@ maxlength="35" autocomplete="name">
 </div>
 
 <div id="gallery"></div>
-
 <p class="note" id="galleryStatus">Loading wedding memories...</p>
 
 </main>
@@ -359,10 +428,16 @@ maxlength="35" autocomplete="name">
   HADIFA & FARID · 2027
 </footer>
 
+<!-- PHOTO LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Wedding photo enlarged">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+  <img id="lightboxImage" alt="Wedding memory enlarged">
+</div>
+
 <script>
 // SUPABASE CONFIGURATION
 const SUPABASE_URL = "https://bkiccwthlshkzghpsygm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_i76xEGZVxMzFEFDnS1EMwg_XthYYlbV";
+const SUPABASE_KEY = "sb_publishable_i76xEGVxMzFEFDnS1EMwg_XthYYlbV";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -494,6 +569,12 @@ async function loadGallery() {
     img.alt = "Wedding memory";
     img.loading = "lazy";
 
+    // OPEN PHOTO IN FULLSCREEN
+    img.addEventListener("click", () => {
+      document.getElementById("lightboxImage").src = img.src;
+      document.getElementById("lightbox").classList.add("open");
+    });
+
     const name = document.createElement("p");
     name.textContent = item.guest_name;
 
@@ -506,6 +587,9 @@ async function loadGallery() {
     save.rel = "noopener";
     save.textContent = "VIEW / SAVE PHOTO ↓";
 
+    // Prevent save link from opening the lightbox
+    save.addEventListener("click", event => event.stopPropagation());
+
     card.append(img, name, date, save);
     gallery.appendChild(card);
   }
@@ -513,6 +597,30 @@ async function loadGallery() {
   galleryStatus.textContent =
     "Shared with love · " + data.length + " memories";
 }
+
+// CLOSE LIGHTBOX
+const lightbox = document.getElementById("lightbox");
+
+function closeLightbox() {
+  lightbox.classList.remove("open");
+
+  setTimeout(() => {
+    if (!lightbox.classList.contains("open")) {
+      document.getElementById("lightboxImage").src = "";
+    }
+  }, 400);
+}
+
+document.getElementById("lightboxClose")
+  .addEventListener("click", closeLightbox);
+
+lightbox.addEventListener("click", event => {
+  if (event.target === lightbox) closeLightbox();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeLightbox();
+});
 
 capture.addEventListener("click", async () => {
   if (busy) return;
@@ -571,7 +679,6 @@ capture.addEventListener("click", async () => {
       "photos/" + Date.now() + "-" +
       crypto.randomUUID() + ".jpg";
 
-    // UPLOAD PHOTO TO STORAGE
     const { error: uploadError } = await db.storage
       .from(BUCKET)
       .upload(uniqueName, blob, {
@@ -581,7 +688,6 @@ capture.addEventListener("click", async () => {
 
     if (uploadError) throw uploadError;
 
-    // SAVE GUEST NAME AND FILE PATH
     const { error: insertError } = await db
       .from(TABLE)
       .insert({
@@ -589,10 +695,7 @@ capture.addEventListener("click", async () => {
         file_path: uniqueName
       });
 
-    if (insertError) {
-      // Keep the uploaded image rather than deleting it.
-      throw insertError;
-    }
+    if (insertError) throw insertError;
 
     photosTaken++;
     remaining.textContent = MAX_PHOTOS - photosTaken;
