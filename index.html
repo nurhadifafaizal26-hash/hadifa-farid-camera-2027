@@ -711,9 +711,9 @@ capture.addEventListener("click", async () => {
     }
 
   } catch (error) {
-    console.error(error);
-    message("Upload failed. Please check your connection and try again.");
-  } finally {
+  console.error("UPLOAD ERROR:", error);
+  message("Upload failed: " + (error.message || JSON.stringify(error)));
+} finally {
     busy = false;
     if (photosTaken < MAX_PHOTOS && stream) {
       capture.disabled = false;
